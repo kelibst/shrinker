@@ -23,6 +23,7 @@ from .base import (
     combine_voice_prompts as _combine_voice_prompts,
     model_load_progress,
     patch_chatterbox_f32,
+    apply_watermark_setting,
 )
 
 logger = logging.getLogger(__name__)
@@ -115,6 +116,7 @@ class ChatterboxTurboTTSBackend:
                 model = ChatterboxTurboTTS.from_local(local_path, device)
 
             patch_chatterbox_f32(model)
+            apply_watermark_setting(model)
             self.model = model
 
         logger.info("Chatterbox Turbo TTS loaded successfully")

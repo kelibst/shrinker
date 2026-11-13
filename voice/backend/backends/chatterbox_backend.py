@@ -23,6 +23,7 @@ from .base import (
     combine_voice_prompts as _combine_voice_prompts,
     model_load_progress,
     patch_chatterbox_f32,
+    apply_watermark_setting,
 )
 
 logger = logging.getLogger(__name__)
@@ -114,6 +115,7 @@ class ChatterboxTTSBackend:
                         layer.self_attn._attn_implementation = "eager"
 
             patch_chatterbox_f32(model)
+            apply_watermark_setting(model)
             self.model = model
 
         logger.info("Chatterbox Multilingual TTS loaded successfully")

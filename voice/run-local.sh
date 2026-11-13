@@ -9,6 +9,7 @@ if [ ! -d "$ORICO/voicebox" ]; then
 fi
 export VOICEBOX_MODELS_DIR="$ORICO/voicebox/models"
 export HF_HOME="$ORICO/voicebox/hf-home"
+export VOICEBOX_WATERMARK=0   # owner, 2026-11-13: no Perth watermark on Chatterbox output
 export NUMBA_CACHE_DIR="$ORICO/voicebox/numba-cache"
 export TMPDIR="$ORICO/voicebox/tmp"; mkdir -p "$TMPDIR"
 PORT=17493 URL=http://127.0.0.1:17493

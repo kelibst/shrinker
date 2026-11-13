@@ -356,6 +356,20 @@ def model_load_progress(
         tracker_context.__exit__(None, None, None)
 
 
+class _NoWatermark:
+    """Stands in for Perth's watermarker: returns the audio unchanged."""
+
+    def apply_watermark(self, wav, watermark=None, sample_rate=44100, **kwargs):
+        return wav
+
+
+def apply_watermark_setting(model) -> None:
+    """Drop Chatterbox's Perth watermark when VOICEBOX_WATERMARK=0 (it stays on by default)."""
+    if os.environ.get("VOICEBOX_WATERMARK", "1") == "0" and hasattr(model, "watermarker"):
+        model.watermarker = _NoWatermark()
+        logger.info("Chatterbox watermark: off (VOICEBOX_WATERMARK=0)")
+
+
 def patch_chatterbox_f32(model) -> None:
     """
     Patch float64 -> float32 dtype mismatches in upstream chatterbox.

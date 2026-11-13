@@ -27,6 +27,9 @@ Stop it with Ctrl+C in that terminal. **ORICO-1TB must be plugged in**: models, 
 - **Bella**: Kokoro `af_bella`.
 - **Test clone (synthetic)**: Chatterbox Turbo cloned from a machine-made reference (not a real person). Engine test.
 
+Watermark: Chatterbox normally hides a Perth watermark in every clip. `run-local.sh` sets `VOICEBOX_WATERMARK=0`
+(owner, 2026-11-13), so clips here carry none; unset it to turn the watermark back on.
+
 Tone (Chatterbox Turbo only): put a tag in the text, e.g. `[dramatic]`, `[whispering]`, `[happy]`, `[sarcastic]`,
 `[narration]`, or sounds like `[laugh]`, `[sigh]`. Kokoro voices ignore tags; they have speed only.
 
