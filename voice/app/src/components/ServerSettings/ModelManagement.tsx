@@ -155,7 +155,12 @@ export function ModelManagement() {
   const [selectedModel, setSelectedModel] = useState<ModelStatus | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
 
-  const { data: modelStatus, isLoading } = useQuery({
+  const {
+    data: modelStatus,
+    isLoading,
+    error: modelStatusError,
+    refetch: refetchModelStatus,
+  } = useQuery({
     queryKey: ['modelStatus'],
     queryFn: async () => {
       const result = await apiClient.getModelStatus();
@@ -676,7 +681,21 @@ export function ModelManagement() {
             </div>
           )}
         </div>
-      ) : null}
+      ) : (
+        <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+          <CircleX className="h-5 w-5 text-destructive" />
+          <p className="text-sm text-muted-foreground max-w-md">
+            {t('models.loadFailed')}
+            {modelStatusError instanceof Error && (
+              <span className="block text-xs font-mono mt-1">{modelStatusError.message}</span>
+            )}
+          </p>
+          <Button variant="outline" size="sm" onClick={() => refetchModelStatus()}>
+            <RotateCcw className="h-3 w-3" />
+            {t('models.retry')}
+          </Button>
+        </div>
+      )}
 
       {/* Model Detail Modal */}
       <Dialog open={detailOpen} onOpenChange={setDetailOpen}>

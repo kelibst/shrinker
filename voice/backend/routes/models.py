@@ -286,7 +286,7 @@ async def get_migration_progress():
 
 
 @router.get("/models/status", response_model=models.ModelStatusListResponse)
-async def get_model_status():
+def get_model_status():
     """Get status of all available models."""
     from huggingface_hub import constants as hf_constants
 

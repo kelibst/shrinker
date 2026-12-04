@@ -1229,6 +1229,8 @@
     "subtitle": "Download and manage AI models for voice generation and transcription",
     "defaultName": "Model",
     "unknownSize": "Unknown size",
+    "loadFailed": "Couldn't load the model list from the Voicebox server. Check that it is still running (and that ORICO-1TB is plugged in), then retry.",
+    "retry": "Retry",
     "sections": {
       "voiceGeneration": "Voice Generation",
       "transcription": "Transcription",
