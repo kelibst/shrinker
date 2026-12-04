@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Shrinker</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%237c6cff'/%3E%3Cpath d='M5 13h6v6M19 11h-6V5M13 11l6-6M5 19l6-6' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<title>Keli Toolbox</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%237c6cff'/%3E%3Cpath d='M4 9.5h16v10H4zM9.5 9.5V6.5h5v3M4 13.5h16' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <style>
   :root {
     --bg: #0c0d12; --panel: #14161e; --panel-2: #1a1d27; --line: #262a37;
@@ -138,6 +138,37 @@
   .closed h1 { margin-bottom: 12px; }
   footer { color: var(--faint); font-size: 12px; margin-top: 26px; text-align: center; }
 
+  .toolnav { display: flex; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+  .toolnav button { padding: 8px 16px; border-radius: 9px; color: var(--muted); font-weight: 600; display: inline-flex; gap: 8px; align-items: center; }
+  .toolnav button svg { width: 16px; height: 16px; }
+  .toolnav button.on { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px #343a4d; }
+  .toolnav button:hover:not(.on) { color: var(--text); }
+  .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .toolbar .sub { flex: 1; min-width: 0; margin: 0; }
+  body.wide .wrap { max-width: none; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
+  .card h2 { margin: 0 0 4px; font-size: 16px; }
+  .card p { margin: 0 0 14px; color: var(--muted); }
+  .docgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  textarea { width: 100%; min-height: 260px; resize: vertical; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font: 13px/1.5 ui-monospace, "Cascadia Code", Consolas, Menlo, monospace; }
+  input[type=text] { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font: inherit; flex: 1; min-width: 0; }
+  .formrow { display: flex; gap: 10px; margin-top: 12px; align-items: center; flex-wrap: wrap; }
+  .results { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .result { display: flex; gap: 10px; align-items: center; padding: 10px 12px; background: var(--panel-2); border-radius: 10px; font-size: 13px; }
+  .result .path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+  .result.ok b { color: var(--good); }
+  .result.bad b { color: var(--bad); }
+  .voiceframe { width: 100%; height: calc(100vh - 150px); min-height: 520px; border: 1px solid var(--line); border-radius: var(--radius); background: #f2f2f2; }
+  .voicebar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  .voicebar .state { flex: 1; color: var(--muted); }
+  .dotlive { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); margin-right: 6px; }
+  .center { max-width: 560px; margin: 8vh auto; text-align: center; }
+  .center .primary { margin-top: 10px; }
+  a.primary, a.btn { text-decoration: none; color: inherit; }
+  a.primary { color: #0b0b14; }
+  .center h2 { margin: 0 0 8px; }
+  @media (max-width: 860px) { .docgrid { grid-template-columns: 1fr; } }
+
   @media (max-width: 960px) {
     .hero { grid-template-columns: 130px 1fr; }
     .ring { width: 130px; height: 130px; }
@@ -149,6 +180,8 @@
   }
   @media (max-width: 720px) {
     .wrap { padding: 18px 14px 40px; }
+    .toolnav { width: 100%; }
+    .toolnav button { flex: 1; justify-content: center; padding: 8px 6px; }
     header { flex-wrap: wrap; }
     .title { flex-basis: calc(100% - 60px); }
     .headbtns { width: 100%; }
@@ -173,22 +206,32 @@
 <div class="wrap" id="app">
   <header>
     <div class="logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#0b0b14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0b0b14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM9 9V5.5h6V9M3 13.5h18"/></svg>
     </div>
     <div class="title">
-      <h1>Shrinker <small id="version"></small></h1>
-      <div class="sub" id="dir">No folder chosen</div>
+      <h1>Keli Toolbox <small id="version"></small></h1>
     </div>
+    <nav class="toolnav" id="toolnav">
+      <button data-tool="shrink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>Shrink</button>
+      <button data-tool="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Documents</button>
+      <button data-tool="voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Voice</button>
+    </nav>
+    <button class="btn quit" id="quit" title="Close the Toolbox (stopped work is kept)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>Quit</button>
+  </header>
+
+  <div id="toast"></div>
+
+  <div class="tool" id="tool-shrink">
+  <div class="toolbar">
+    <div class="sub" id="dir">No folder chosen</div>
     <div class="headbtns">
       <button class="btn" id="refresh" title="Look for new or changed files in this folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>Refresh</button>
       <button class="btn" id="openFolder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Open folder…</button>
       <button class="btn" id="pickFiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Pick files…</button>
-      <button class="btn quit" id="quit" title="Close Shrinker (stopped work is kept)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>Quit</button>
     </div>
-  </header>
+  </div>
 
   <div id="banner"></div>
-  <div id="toast"></div>
 
   <section class="hero">
     <div class="ring">
@@ -262,6 +305,32 @@
 
   <footer>Originals are never changed. Results are saved to a <b>compressed</b> folder next to them.
     Stopping keeps finished work, so the next Start carries on from the same spot.</footer>
+  </div>
+
+  <div class="tool" id="tool-docs" hidden>
+    <div class="docgrid">
+      <section class="card">
+        <h2>Markdown files → Word</h2>
+        <p>Pick one or more <b>.md</b> files. Each becomes a <b>.docx</b> beside it, with headings, lists, tables, links and pictures. The Markdown file is never changed, and an existing Word file is never overwritten.</p>
+        <button class="primary" id="docsPick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Pick Markdown files…</button>
+        <div class="results" id="docsResults"></div>
+      </section>
+      <section class="card">
+        <h2>Paste Markdown → Word</h2>
+        <p>Paste Markdown (from a chat, a README, notes…) and download it as a Word document.</p>
+        <textarea id="mdText" placeholder="# My title&#10;&#10;Some **bold** text and a list:&#10;&#10;- one&#10;- two"></textarea>
+        <div class="formrow">
+          <input type="text" id="mdName" placeholder="File name" value="document" />
+          <button class="primary" id="mdDownload">Download .docx</button>
+        </div>
+      </section>
+    </div>
+    <footer>Converted in the Toolbox itself; nothing is uploaded anywhere. From a terminal: <code>kelitools md2docx notes.md</code></footer>
+  </div>
+
+  <div class="tool" id="tool-voice" hidden>
+    <div id="voiceBody"></div>
+  </div>
 </div>
 
 <script>
@@ -442,7 +511,7 @@ function renderHero() {
   $("version").textContent = S.version ? "v" + S.version : "";
   const vis = visible();
   $("count").textContent = S.files.length ? `${vis.filter((f) => f.selected).length} of ${vis.length} selected` : "";
-  document.title = S.running ? `${Math.floor(pct * 100)}% · Shrinker` : "Shrinker";
+  document.title = S.running ? `${Math.floor(pct * 100)}% · Keli Toolbox` : "Keli Toolbox";
   $("banner").innerHTML = S.problem ? `<div class="banner"><b>ffmpeg is missing</b>${esc(S.problem)}</div>` : "";
   // show only the settings that matter for this folder
   const hasV = S.files.some((f) => f.kind === "video"), hasI = S.files.some((f) => f.kind === "image");
@@ -473,7 +542,7 @@ async function poll() {
     S = await (await fetch("/api/state", { cache: "no-store" })).json();
     render();
   } catch {
-    $("nowLabel").textContent = "Disconnected — is Shrinker still running?";
+    $("nowLabel").textContent = "Disconnected — is the Toolbox still running?";
   }
   pollTimer = setTimeout(poll, S && (S.running || !S.files.length) ? 500 : 2000);
 }
@@ -499,10 +568,10 @@ $("start").onclick = () => post("/api/start");
 $("stop").onclick = () => post("/api/stop");
 $("reveal").onclick = () => post("/api/reveal");
 $("quit").onclick = async () => {
-  if (S.running && !confirm("Stop and close Shrinker? Finished work is kept; Start carries on next time.")) return;
+  if (S.running && !confirm("Stop shrinking and close the Toolbox? Finished work is kept; Start carries on next time.")) return;
   clearTimeout(pollTimer);
   await fetch("/api/quit", { method: "POST" }).catch(() => {});
-  document.body.innerHTML = `<div class="closed"><h1>Shrinker has closed</h1><p>You can close this tab. Open Shrinker again any time; stopped work carries on from where it was.</p></div>`;
+  document.body.innerHTML = `<div class="closed"><h1>Keli Toolbox has closed</h1><p>You can close this tab. Open it again any time; stopped work carries on from where it was. The Voice studio keeps running on its own until you stop it there.</p></div>`;
 };
 $("selAll").onclick = () => !S.running && post("/api/select", { names: visible().map((f) => f.name), value: true });
 $("selNone").onclick = () => !S.running && post("/api/select", { names: visible().map((f) => f.name), value: false });
@@ -528,6 +597,99 @@ $("files").addEventListener("click", (e) => {
   if (act === "reveal") post("/api/reveal", { name: f.name });
   if (act === "discard" && confirm(`Throw away the partly shrunk "${f.name}" and start it from the beginning?`)) post("/api/discard", { name: f.name });
 });
+
+// ---------------------------------------------------------------- tools
+const TOOLS = ["shrink", "docs", "voice"];
+function showTool(t) {
+  if (!TOOLS.includes(t)) t = "shrink";
+  for (const x of TOOLS) $("tool-" + x).hidden = x !== t;
+  $("toolnav").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.tool === t));
+  document.body.classList.toggle("wide", t === "voice");
+  if (location.hash !== "#" + t) history.replaceState(null, "", "#" + t);
+  try { localStorage.setItem("kelitools.tool", t); } catch {}
+  if (t === "voice") voicePoll();
+}
+$("toolnav").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showTool(b.dataset.tool); });
+window.addEventListener("hashchange", () => showTool(location.hash.slice(1)));
+let savedTool = null;
+try { savedTool = localStorage.getItem("kelitools.tool"); } catch {}
+showTool(location.hash.slice(1) || savedTool || "shrink");
+
+// ---------------------------------------------------------------- documents
+function showDocResults(j) {
+  const box = $("docsResults");
+  if (!j || !j.results) return;
+  box.innerHTML = j.results.map((r) => r.error
+    ? `<div class="result bad"><b>✗</b><span class="path" title="${esc(r.src)}"><bdi>${esc(r.error)}</bdi></span></div>`
+    : `<div class="result ok"><b>✓</b><span class="path" title="${esc(r.out)}"><bdi>${esc(r.out)}</bdi></span><button class="link" data-path="${esc(r.out)}">Show file</button></div>`).join("") + box.innerHTML;
+}
+$("docsPick").onclick = async () => {
+  let j = await post("/api/docs/pick");
+  if (j.error === "no-picker") {
+    const p = prompt("Type or paste the path of a Markdown file:");
+    if (p) j = await post("/api/docs/convert", { paths: [p] });
+  }
+  showDocResults(j);
+};
+$("docsResults").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-path]");
+  if (b) post("/api/reveal-path", { path: b.dataset.path });
+});
+$("mdDownload").onclick = async () => {
+  const markdown = $("mdText").value;
+  if (!markdown.trim()) return toast("Paste some Markdown first.");
+  const name = ($("mdName").value || "document").replace(/\.docx$/i, "");
+  const r = await fetch("/api/docs/md-to-docx", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ markdown, name }) });
+  if (!r.ok || (r.headers.get("content-type") || "").includes("json")) {
+    const j = await r.json().catch(() => ({}));
+    return toast(j.error || "Couldn't make the Word file.");
+  }
+  const url = URL.createObjectURL(await r.blob());
+  const a = Object.assign(document.createElement("a"), { href: url, download: name + ".docx" });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+};
+
+// ---------------------------------------------------------------- voice
+let V = null, voiceTimer = null, voiceStarting = false;
+async function voicePoll() {
+  clearTimeout(voiceTimer);
+  if ($("tool-voice").hidden) return;
+  try { V = await (await fetch("/api/voice/status", { cache: "no-store" })).json(); } catch { V = null; }
+  renderVoice();
+  voiceTimer = setTimeout(voicePoll, V && V.running && !voiceStarting ? 5000 : 1500);
+}
+function renderVoice() {
+  const box = $("voiceBody");
+  let mode = !V ? "offline" : V.running ? (V.webUi ? "embed" : "app") : voiceStarting ? "starting" : V.installed ? "stopped" : "missing";
+  if (V && V.running) voiceStarting = false;
+  if (box.dataset.mode === mode) return; // keep the embedded studio as it is
+  box.dataset.mode = mode;
+  const stopBtn = `<button class="btn" id="voiceStop" title="Stop the voice server and free its memory">Stop voice server</button>`;
+  if (mode === "embed") {
+    box.innerHTML = `<div class="voicebar"><span class="state"><span class="dotlive"></span>Voicebox is running</span>
+      <a class="btn" href="${esc(V.url)}" target="_blank" rel="noopener">Open in its own tab</a>${stopBtn}</div>
+      <iframe class="voiceframe" src="${esc(V.url)}" title="Voicebox" allow="microphone; clipboard-write"></iframe>
+      <footer>Recording a voice to clone works best in its own tab (browsers only give the microphone to the page you're on).</footer>`;
+  } else if (mode === "app") {
+    box.innerHTML = `<div class="center"><h2>Voicebox is open in its own window</h2><p class="sub" style="white-space:normal;direction:ltr">Its server is running at ${esc(V.url)}. Switch to the Voicebox window to make voices.</p>${stopBtn}</div>`;
+  } else if (mode === "starting") {
+    box.innerHTML = `<div class="center"><h2>Starting Voicebox…</h2><p class="sub" style="white-space:normal;direction:ltr">The voice engine loads its Python libraries first; this takes about half a minute.</p></div>`;
+  } else if (mode === "stopped") {
+    box.innerHTML = `<div class="center"><h2>Voice studio</h2><p class="sub" style="white-space:normal;direction:ltr">Paste text and turn it into speech, in a stock voice or a clone of your own. Voicebox runs on this computer; nothing is sent online.</p>
+      <button class="primary" id="voiceStart">Start Voicebox</button></div>`;
+  } else if (mode === "missing") {
+    box.innerHTML = `<div class="center"><h2>Voicebox isn't installed here yet</h2><p class="sub" style="white-space:normal;direction:ltr">The voice studio uses large AI models, so it's a separate install.
+      On Windows and macOS, download the Voicebox installer and open it once. On Linux, set up the <code>voice/</code> folder as its LOCAL-LINUX.md explains.
+      Already running it on another port? Keli Toolbox looks for it at 127.0.0.1:17493.</p>
+      <a class="primary" href="${esc(V.releases)}" target="_blank" rel="noopener">Get Voicebox</a></div>`;
+  } else {
+    box.innerHTML = `<div class="center"><h2>Can't reach the Toolbox</h2><p>Is it still running?</p></div>`;
+  }
+  const s = $("voiceStart"), st = $("voiceStop");
+  if (s) s.onclick = async () => { voiceStarting = true; renderVoice(); const j = await post("/api/voice/start"); if (j.error) { voiceStarting = false; } voicePoll(); };
+  if (st) st.onclick = async () => { if (confirm("Stop the voice server? Anything it is generating right now is lost.")) { await post("/api/voice/stop"); setTimeout(voicePoll, 1500); } };
+}
 </script>
 </body>
 </html>

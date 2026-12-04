@@ -13,6 +13,7 @@ export VOICEBOX_WATERMARK=0   # owner, 2026-11-13: no Perth watermark on Chatter
 export NUMBA_CACHE_DIR="$ORICO/voicebox/numba-cache"
 export TMPDIR="$ORICO/voicebox/tmp"; mkdir -p "$TMPDIR"
 PORT=17493 URL=http://127.0.0.1:17493
-if curl -fs "$URL/health" >/dev/null 2>&1; then echo "Voicebox already running: $URL"; xdg-open "$URL" >/dev/null 2>&1 || true; exit 0; fi
-( for _ in $(seq 120); do sleep 2; curl -fs "$URL/health" >/dev/null 2>&1 && { echo "Open $URL"; xdg-open "$URL" >/dev/null 2>&1; break; }; done ) &
+if curl -fs "$URL/health" >/dev/null 2>&1; then echo "Voicebox already running: $URL"; [ -z "${VOICEBOX_NO_BROWSER:-}" ] && { xdg-open "$URL" >/dev/null 2>&1 || true; }; exit 0; fi
+# Started by Keli Toolbox (VOICEBOX_NO_BROWSER=1): it shows the page itself, so don't open a tab.
+[ -z "${VOICEBOX_NO_BROWSER:-}" ] && ( for _ in $(seq 120); do sleep 2; curl -fs "$URL/health" >/dev/null 2>&1 && { echo "Open $URL"; xdg-open "$URL" >/dev/null 2>&1; break; }; done ) &
 exec backend/venv/bin/python -m backend.main --host 127.0.0.1 --port $PORT --data-dir "$ORICO/voicebox/data"

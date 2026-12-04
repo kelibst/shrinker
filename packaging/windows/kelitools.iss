@@ -1,36 +1,36 @@
-; Inno Setup script for the Windows installer (Shrinker-Setup-<version>.exe).
+; Inno Setup script for the Windows installer (KeliToolbox-Setup-<version>.exe).
 ;
-;   iscc /DVersion=0.2.0 packaging\windows\shrinker.iss
+;   iscc /DVersion=0.2.0 packaging\windows\kelitools.iss
 ;
 ; Installs for the current user only (no admin prompt) into
-; %LOCALAPPDATA%\Programs\Shrinker, adds Start menu / desktop / "Send to"
-; shortcuts, can add shrinker to PATH, and offers to install ffmpeg with winget.
+; %LOCALAPPDATA%\Programs\Keli Toolbox, adds Start menu / desktop / "Send to"
+; shortcuts, can add kelitools to PATH, and offers to install ffmpeg with winget.
 
-#define AppName "Shrinker"
+#define AppName "Keli Toolbox"
 #ifndef Version
   #define Version "0.0.0"
 #endif
 #ifndef SourceExe
-  #define SourceExe "..\..\target\release\shrinker.exe"
+  #define SourceExe "..\..\target\release\kelitools.exe"
 #endif
 
 [Setup]
-AppId={{8E6C2B1A-5D2F-4C77-9B1E-3A7F0C2D9E41}
+AppId={{2DF96B85-DE33-420F-9896-1563C78B1832}
 AppName={#AppName}
 AppVersion={#Version}
 AppVerName={#AppName} {#Version}
 AppPublisher=Keli Booster
-AppPublisherURL=https://github.com/kelibst/shrinker
-AppSupportURL=https://github.com/kelibst/shrinker/issues
-DefaultDirName={autopf}\Shrinker
-DefaultGroupName=Shrinker
+AppPublisherURL=https://github.com/kelibst/kelitools
+AppSupportURL=https://github.com/kelibst/kelitools/issues
+DefaultDirName={autopf}\Keli Toolbox
+DefaultGroupName=Keli Toolbox
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir=..\..\dist
-OutputBaseFilename=Shrinker-Setup-{#Version}
-SetupIconFile=..\icons\shrinker.ico
-UninstallDisplayIcon={app}\shrinker.ico
+OutputBaseFilename=KeliToolbox-Setup-{#Version}
+SetupIconFile=..\icons\kelitools.ico
+UninstallDisplayIcon={app}\kelitools.ico
 UninstallDisplayName={#AppName}
 Compression=lzma2
 SolidCompression=yes
@@ -42,27 +42,27 @@ LicenseFile=..\..\LICENSE
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts:"
-Name: "sendto"; Description: "Add Shrinker to the right-click ""Send to"" menu (for folders and files)"; GroupDescription: "Shortcuts:"
-Name: "addpath"; Description: "Let me type ""shrinker"" in a terminal (adds it to PATH)"; GroupDescription: "Terminal:"; Flags: unchecked
+Name: "sendto"; Description: "Add Keli Toolbox to the right-click ""Send to"" menu (for folders and files)"; GroupDescription: "Shortcuts:"
+Name: "addpath"; Description: "Let me type ""kelitools"" in a terminal (adds it to PATH)"; GroupDescription: "Terminal:"; Flags: unchecked
 
 [Files]
 Source: "{#SourceExe}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\icons\shrinker.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\icons\kelitools.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\Shrinker"; Filename: "{app}\shrinker.exe"; IconFilename: "{app}\shrinker.ico"; Comment: "Make videos and images smaller"
-Name: "{group}\Uninstall Shrinker"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\Shrinker"; Filename: "{app}\shrinker.exe"; IconFilename: "{app}\shrinker.ico"; Tasks: desktopicon
-Name: "{usersendto}\Shrinker"; Filename: "{app}\shrinker.exe"; IconFilename: "{app}\shrinker.ico"; Tasks: sendto
+Name: "{group}\Keli Toolbox"; Filename: "{app}\kelitools.exe"; IconFilename: "{app}\kelitools.ico"; Comment: "Shrink videos and photos, Markdown to Word, voices"
+Name: "{group}\Uninstall Keli Toolbox"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\Keli Toolbox"; Filename: "{app}\kelitools.exe"; IconFilename: "{app}\kelitools.ico"; Tasks: desktopicon
+Name: "{usersendto}\Keli Toolbox"; Filename: "{app}\kelitools.exe"; IconFilename: "{app}\kelitools.ico"; Tasks: sendto
 
 [Registry]
 Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; Tasks: addpath; Check: NeedsAddPath(ExpandConstant('{app}'))
 
 [Run]
-Filename: "{cmd}"; Parameters: "/c winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements"; Description: "Install ffmpeg now (Shrinker needs it; downloads about 100 MB)"; StatusMsg: "Installing ffmpeg with winget…"; Flags: postinstall waituntilterminated; Check: NeedsFfmpeg
-Filename: "{app}\shrinker.exe"; Description: "Open Shrinker"; Flags: postinstall nowait skipifsilent
+Filename: "{cmd}"; Parameters: "/c winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements"; Description: "Install ffmpeg now (shrinking needs it; downloads about 100 MB)"; StatusMsg: "Installing ffmpeg with winget…"; Flags: postinstall waituntilterminated; Check: NeedsFfmpeg
+Filename: "{app}\kelitools.exe"; Description: "Open Keli Toolbox"; Flags: postinstall nowait skipifsilent
 
 [Code]
 function NeedsAddPath(Dir: string): Boolean;
@@ -92,7 +92,7 @@ begin
     and CommandWorks('where winget');
 end;
 
-// Take Shrinker back off PATH when it is uninstalled.
+// Take Keli Toolbox back off PATH when it is uninstalled.
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   Paths, Dir: string;

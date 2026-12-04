@@ -22,9 +22,9 @@ jobs:
         run: |
           $v = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$v" packaging\windows\shrinker.iss
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$v" packaging\windows\kelitools.iss
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          Compress-Archive -Path target\release\shrinker.exe, README.md, LICENSE -DestinationPath "dist\shrinker-$v-windows-x64-portable.zip"
+          Compress-Archive -Path target\release\kelitools.exe, README.md, LICENSE -DestinationPath "dist\kelitools-$v-windows-x64-portable.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: windows
@@ -41,11 +41,11 @@ jobs:
           cargo build --release --locked --target aarch64-apple-darwin
           cargo build --release --locked --target x86_64-apple-darwin
           mkdir -p dist
-          lipo -create -output dist/shrinker \
-            target/aarch64-apple-darwin/release/shrinker target/x86_64-apple-darwin/release/shrinker
-          bash packaging/macos/build-app.sh dist/shrinker "$v"
-          tar -czf "dist/shrinker-$v-macos-universal.tar.gz" -C dist shrinker
-          rm -rf dist/Shrinker.app dist/shrinker
+          lipo -create -output dist/kelitools \
+            target/aarch64-apple-darwin/release/kelitools target/x86_64-apple-darwin/release/kelitools
+          bash packaging/macos/build-app.sh dist/kelitools "$v"
+          tar -czf "dist/kelitools-$v-macos-universal.tar.gz" -C dist kelitools
+          rm -rf "dist/Keli Toolbox.app" dist/kelitools
       - uses: actions/upload-artifact@v4
         with:
           name: macos
@@ -72,9 +72,9 @@ jobs:
           v=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
           mkdir -p dist
           cargo deb --locked --target ${{ matrix.target }} --output dist/
-          cp target/${{ matrix.target }}/release/shrinker dist/shrinker
-          tar -czf "dist/shrinker-$v-linux-${{ matrix.arch }}.tar.gz" -C dist shrinker
-          rm dist/shrinker
+          cp target/${{ matrix.target }}/release/kelitools dist/kelitools
+          tar -czf "dist/kelitools-$v-linux-${{ matrix.arch }}.tar.gz" -C dist kelitools
+          rm dist/kelitools
       - uses: actions/upload-artifact@v4
         with:
           name: linux-${{ matrix.arch }}

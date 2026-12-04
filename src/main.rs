@@ -1,12 +1,15 @@
-//! Shrinker: make videos and images smaller with ffmpeg; stop and resume any time.
-//! Runs on Windows, macOS and Linux. See README.md.
+//! Keli Toolbox: everyday media and document tools in one small program, with a page
+//! in the browser or a terminal mode. Shrink videos and photos (ffmpeg), turn Markdown
+//! into Word, and run the Voicebox voice studio. Windows, macOS and Linux. See README.md.
 
+mod docs;
 mod image;
 mod media;
 mod platform;
 mod server;
 mod tools;
 mod video;
+mod voice;
 
 use media::{lock, Kind, Shared};
 use std::io::Write;
@@ -14,14 +17,17 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 const USAGE: &str = "\
-Shrinker — make videos and images smaller with ffmpeg. Stop any time; it resumes.
+Keli Toolbox — shrink videos and photos, turn Markdown into Word, make voices.
 
 USAGE
-  shrinker [FOLDER | FILE...] [OPTIONS]
+  kelitools [FOLDER | FILE...] [OPTIONS]     open the page (Shrink, Documents, Voice)
+  kelitools shrink [FOLDER | FILE...] --cli  shrink in the terminal
+  kelitools md2docx FILE.md...               Markdown to Word, next to each file
+  kelitools voice                            start the Voicebox voice studio
 
   Without --cli it opens a page in your browser.
   With --cli it shrinks the given folder or files right here in the terminal.
-  Results go to a `compressed` folder next to the originals, which are never changed.
+  Shrunk files go to a `compressed` folder next to the originals, which are never changed.
 
 VIDEO OPTIONS
   --quality small|balanced|high       (default balanced)
@@ -54,9 +60,9 @@ struct Args {
     browser: bool,
 }
 
-fn parse_args() -> Result<Args, String> {
+fn parse_args(argv: Vec<String>) -> Result<Args, String> {
     let mut a = Args { paths: vec![], cli: false, only: None, opts: vec![], encoder: "auto".into(), port: server::DEFAULT_PORT, browser: true };
-    let mut it = std::env::args().skip(1);
+    let mut it = argv.into_iter();
     while let Some(arg) = it.next() {
         let mut val = |name: &str| it.next().ok_or(format!("{name} needs a value"));
         match arg.as_str() {
@@ -65,7 +71,7 @@ fn parse_args() -> Result<Args, String> {
                 std::process::exit(0);
             }
             "-V" | "--version" => {
-                println!("shrinker {}", env!("CARGO_PKG_VERSION"));
+                println!("kelitools {}", env!("CARGO_PKG_VERSION"));
                 std::process::exit(0);
             }
             "--cli" => a.cli = true,
@@ -107,8 +113,36 @@ fn fatal(msg: &str) -> ! {
     std::process::exit(1);
 }
 
+/// `kelitools md2docx a.md b.md`: each becomes a .docx beside it.
+fn md2docx(paths: &[String]) -> i32 {
+    if paths.is_empty() {
+        eprintln!("  Name one or more Markdown files: kelitools md2docx notes.md");
+        return 1;
+    }
+    let mut failed = 0;
+    for p in paths {
+        match docs::convert_md_file(std::path::Path::new(p)) {
+            Ok(out) => println!("  ✓ {p} → {}", out.display()),
+            Err(e) => {
+                failed += 1;
+                println!("  ✗ {e}");
+            }
+        }
+    }
+    (failed > 0) as i32
+}
+
 fn main() {
-    let args = parse_args().unwrap_or_else(|e| fatal(&e));
+    let mut argv: Vec<String> = std::env::args().skip(1).collect();
+    match argv.first().map(String::as_str) {
+        Some("md2docx" | "docx") => std::process::exit(md2docx(&argv[1..])),
+        Some("voice") => std::process::exit(voice::cli()),
+        Some("shrink") => {
+            argv.remove(0);
+        }
+        _ => {}
+    }
+    let args = parse_args(argv).unwrap_or_else(|e| fatal(&e));
     let sh = media::new_shared();
     {
         let mut app = lock(&sh);

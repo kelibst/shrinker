@@ -1,7 +1,7 @@
 //! The local web page: a tiny HTTP server on 127.0.0.1 that the browser polls.
 
 use crate::media::{self, lock, Shared};
-use crate::platform;
+use crate::{docs, platform, voice};
 use serde_json::{json, Value};
 use std::io::{Read, Write};
 use std::net::TcpStream;
@@ -10,7 +10,7 @@ use std::time::Duration;
 use tiny_http::{Header, Method, Request, Response, Server};
 
 const PAGE: &str = include_str!("ui.html");
-const PING_REPLY: &str = "shrinker";
+const PING_REPLY: &str = "kelitools";
 pub const DEFAULT_PORT: u16 = 4790;
 
 fn header(k: &str, v: &str) -> Header {
@@ -82,6 +82,23 @@ pub fn default_dir() -> PathBuf {
     [videos, home.join("Pictures")].into_iter().find(|p| p.is_dir()).unwrap_or(home)
 }
 
+/// Documents, else home: where the Markdown picker opens.
+fn docs_dir() -> PathBuf {
+    let home = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).map(PathBuf::from).unwrap_or_default();
+    Some(home.join("Documents")).filter(|p| p.is_dir()).unwrap_or(home)
+}
+
+fn convert_all(paths: &[PathBuf]) -> Value {
+    let results: Vec<Value> = paths
+        .iter()
+        .map(|p| match docs::convert_md_file(p) {
+            Ok(out) => json!({ "src": p.display().to_string(), "out": out.display().to_string() }),
+            Err(e) => json!({ "src": p.display().to_string(), "error": e }),
+        })
+        .collect();
+    json!({ "results": results })
+}
+
 fn handle(sh: Shared, mut rq: Request) {
     let url = rq.url().to_string();
     let (path, query) = url.split_once('?').unwrap_or((&url, ""));
@@ -92,6 +109,9 @@ fn handle(sh: Shared, mut rq: Request) {
             "/" => Response::from_string(PAGE).with_header(header("Content-Type", "text/html; charset=utf-8")),
             "/api/ping" => Response::from_string(PING_REPLY),
             "/api/state" => Response::from_string(serde_json::to_string(&*lock(&sh)).unwrap_or_default())
+                .with_header(header("Content-Type", "application/json"))
+                .with_header(header("Cache-Control", "no-store")),
+            "/api/voice/status" => Response::from_string(voice::status().to_string())
                 .with_header(header("Content-Type", "application/json"))
                 .with_header(header("Cache-Control", "no-store")),
             "/api/thumb" => match media::thumbnail(&sh, &query_param(&query, "name").unwrap_or_default()) {
@@ -126,7 +146,7 @@ fn handle(sh: Shared, mut rq: Request) {
         }
         "/api/pick-files" => {
             let r = not_while_running(&sh).and_then(|_| {
-                let picked = platform::pick_files(&current_dir_or_default(&sh))?;
+                let picked = platform::pick_files(&current_dir_or_default(&sh), &platform::MEDIA)?;
                 let Some(first) = picked.first() else { return Ok(()) };
                 let dir = first.parent().map(Path::to_path_buf).unwrap_or_default();
                 let names = picked.iter().filter_map(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).collect();
@@ -170,6 +190,38 @@ fn handle(sh: Shared, mut rq: Request) {
             });
             ok_or_err(rq, r)
         }
+        "/api/docs/pick" => match platform::pick_files(&docs_dir(), &platform::MARKDOWN) {
+            Ok(paths) => send_json(rq, convert_all(&paths)),
+            Err(e) => send_json(rq, json!({ "error": e })),
+        },
+        "/api/docs/convert" => {
+            let paths: Vec<PathBuf> =
+                body["paths"].as_array().into_iter().flatten().filter_map(|p| p.as_str()).map(|p| PathBuf::from(p.trim().trim_matches('"'))).collect();
+            send_json(rq, convert_all(&paths))
+        }
+        "/api/docs/md-to-docx" => {
+            // pasted Markdown: the Word file comes straight back as a download
+            let name = body["name"].as_str().map(str::trim).filter(|n| !n.is_empty()).unwrap_or("document").replace(['"', '/', '\\'], "");
+            match docs::markdown_to_docx(body["markdown"].as_str().unwrap_or_default(), None) {
+                Ok(bytes) => {
+                    let _ = rq.respond(
+                        Response::from_data(bytes)
+                            .with_header(header("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+                            .with_header(header("Content-Disposition", &format!("attachment; filename=\"{name}.docx\""))),
+                    );
+                }
+                Err(e) => send_json(rq, json!({ "error": e })),
+            }
+        }
+        "/api/reveal-path" => {
+            let p = PathBuf::from(body["path"].as_str().unwrap_or_default());
+            if p.exists() {
+                platform::reveal(&p);
+            }
+            ok_or_err(rq, Ok(()))
+        }
+        "/api/voice/start" => ok_or_err(rq, voice::start()),
+        "/api/voice/stop" => ok_or_err(rq, voice::stop()),
         "/api/start" => ok_or_err(rq, media::start(&sh)),
         "/api/stop" => {
             media::stop(&sh);
@@ -203,7 +255,7 @@ fn handle(sh: Shared, mut rq: Request) {
     }
 }
 
-/// Plain HTTP/1.0 to an already-running Shrinker on this machine.
+/// Plain HTTP/1.0 to an already-running Toolbox on this machine.
 fn talk(port: u16, method: &str, path: &str, body: &str) -> Option<String> {
     let mut s = TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), Duration::from_millis(400)).ok()?;
     s.set_read_timeout(Some(Duration::from_secs(20))).ok()?;
@@ -213,7 +265,7 @@ fn talk(port: u16, method: &str, path: &str, body: &str) -> Option<String> {
     resp.split_once("\r\n\r\n").map(|(_, b)| b.to_string())
 }
 
-/// If Shrinker is already running, hand it the folder/file and show its page
+/// If the Toolbox is already running, hand it the folder/file and show its page
 /// instead of starting a second copy. Returns true when it did.
 pub fn hand_to_running(port: u16, start: Option<&Path>, open_browser: bool) -> bool {
     for p in port..port.saturating_add(20) {
@@ -222,7 +274,7 @@ pub fn hand_to_running(port: u16, start: Option<&Path>, open_browser: bool) -> b
                 let abs = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
                 let _ = talk(p, "POST", "/api/open-folder", &json!({ "path": abs.display().to_string() }).to_string());
             }
-            println!("  Shrinker is already running: http://localhost:{p}");
+            println!("  Keli Toolbox is already running: http://localhost:{p}");
             if open_browser {
                 platform::open_url(&format!("http://localhost:{p}"));
             }
@@ -243,7 +295,7 @@ pub fn run(sh: Shared, start: Option<PathBuf>, port: u16, open_browser: bool) ->
     let (server, port) = bound.ok_or(format!("No free port between {port} and {}.", port.saturating_add(19)))?;
     let url = format!("http://localhost:{port}");
     println!();
-    println!("  Shrinker is running at {url}");
+    println!("  Keli Toolbox is running at {url}");
     println!("  Keep this window open while it works (or use Quit on the page).");
     println!("  Stopping keeps finished work; the next Start carries on from there.");
     println!();

@@ -9,9 +9,22 @@ use std::path::{Path, PathBuf};
 pub const NO_PICKER: &str = "no-picker";
 
 const PROMPT_FOLDER: &str = "Pick a folder of videos or images to shrink";
-const PROMPT_FILES: &str = "Pick videos or images to shrink";
+
+/// What a file picker asks for: its title, the filter's name and the extensions it shows.
 #[cfg_attr(target_os = "macos", allow(dead_code))] // macOS dialogs filter by type themselves
-const EXTS: &[&str] = &["mp4", "mov", "mkv", "avi", "m4v", "webm", "wmv", "mts", "m2ts", "3gp", "flv", "jpg", "jpeg", "png", "webp", "bmp", "tif", "tiff", "heic", "heif", "avif"];
+pub struct FilePick {
+    pub prompt: &'static str,
+    pub label: &'static str,
+    pub exts: &'static [&'static str],
+}
+
+pub const MEDIA: FilePick = FilePick {
+    prompt: "Pick videos or images to shrink",
+    label: "Videos and images",
+    exts: &["mp4", "mov", "mkv", "avi", "m4v", "webm", "wmv", "mts", "m2ts", "3gp", "flv", "jpg", "jpeg", "png", "webp", "bmp", "tif", "tiff", "heic", "heif", "avif"],
+};
+
+pub const MARKDOWN: FilePick = FilePick { prompt: "Pick Markdown files to turn into Word", label: "Markdown", exts: crate::docs::MD_EXTS };
 
 fn lines(out: &[u8]) -> Vec<PathBuf> {
     String::from_utf8_lossy(out).lines().map(str::trim).filter(|l| !l.is_empty()).map(PathBuf::from).collect()
@@ -106,10 +119,12 @@ pub fn pick_folder(start: &Path) -> Result<Option<PathBuf>, String> {
 }
 
 #[cfg(windows)]
-pub fn pick_files(start: &Path) -> Result<Vec<PathBuf>, String> {
-    let filter: Vec<String> = EXTS.iter().map(|e| format!("*.{e}")).collect();
+pub fn pick_files(start: &Path, what: &FilePick) -> Result<Vec<PathBuf>, String> {
+    let filter: Vec<String> = what.exts.iter().map(|e| format!("*.{e}")).collect();
     powershell(&format!(
-        "$d = New-Object System.Windows.Forms.OpenFileDialog\n$d.Title = '{PROMPT_FILES}'\n$d.Multiselect = $true\n$d.Filter = 'Videos and images|{}|All files|*.*'\n$d.InitialDirectory = '{}'\nif ($d.ShowDialog($o) -eq 'OK') {{ $d.FileNames -join [char]10 }}",
+        "$d = New-Object System.Windows.Forms.OpenFileDialog\n$d.Title = '{}'\n$d.Multiselect = $true\n$d.Filter = '{}|{}|All files|*.*'\n$d.InitialDirectory = '{}'\nif ($d.ShowDialog($o) -eq 'OK') {{ $d.FileNames -join [char]10 }}",
+        what.prompt,
+        what.label,
         filter.join(";"),
         ps_quote(start)
     ))
@@ -139,9 +154,10 @@ pub fn pick_folder(start: &Path) -> Result<Option<PathBuf>, String> {
 }
 
 #[cfg(target_os = "macos")]
-pub fn pick_files(start: &Path) -> Result<Vec<PathBuf>, String> {
+pub fn pick_files(start: &Path, what: &FilePick) -> Result<Vec<PathBuf>, String> {
     applescript(&format!(
-        "set fs to choose file with prompt \"{PROMPT_FILES}\" default location (POSIX file \"{}\") with multiple selections allowed\nset out to \"\"\nrepeat with f in fs\nset out to out & POSIX path of f & linefeed\nend repeat\nreturn out",
+        "set fs to choose file with prompt \"{}\" default location (POSIX file \"{}\") with multiple selections allowed\nset out to \"\"\nrepeat with f in fs\nset out to out & POSIX path of f & linefeed\nend repeat\nreturn out",
+        what.prompt,
         as_quote(start)
     ))
 }
@@ -173,17 +189,17 @@ pub fn pick_folder(start: &Path) -> Result<Option<PathBuf>, String> {
 }
 
 #[cfg(all(unix, not(target_os = "macos")))]
-pub fn pick_files(start: &Path) -> Result<Vec<PathBuf>, String> {
+pub fn pick_files(start: &Path, what: &FilePick) -> Result<Vec<PathBuf>, String> {
     let s = start.display().to_string();
-    let globs: Vec<String> = EXTS.iter().flat_map(|e| [format!("*.{e}"), format!("*.{}", e.to_uppercase())]).collect();
+    let globs: Vec<String> = what.exts.iter().flat_map(|e| [format!("*.{e}"), format!("*.{}", e.to_uppercase())]).collect();
     unix_dialog(vec![
         ("zenity", vec![
             "--file-selection".into(), "--multiple".into(), "--separator=\n".into(),
-            format!("--title={PROMPT_FILES}"), format!("--filename={s}/"),
-            format!("--file-filter=Videos and images | {}", globs.join(" ")),
+            format!("--title={}", what.prompt), format!("--filename={s}/"),
+            format!("--file-filter={} | {}", what.label, globs.join(" ")),
         ]),
         ("kdialog", vec![
-            "--title".into(), PROMPT_FILES.into(), "--getopenfilename".into(), s,
+            "--title".into(), what.prompt.into(), "--getopenfilename".into(), s,
             globs.join(" "), "--multiple".into(), "--separate-output".into(),
         ]),
     ])

@@ -4,10 +4,14 @@ Voicebox ships no Linux build, so on this machine it runs as the Docker image do
 backend serves the built web UI on http://127.0.0.1:17493. Windows and Mac use the normal installers from
 https://github.com/jamiepine/voicebox/releases.
 
+This folder is `voice/` inside **Keli Toolbox** (`projects/kelitools`, moved there 2026-12-04 from
+`projects/voicebox`). The Toolbox's **Voice** tab starts it and shows it; it also still runs on its own.
+
 ## Start it
 
 ```bash
 voicebox            # = ./run-local.sh: starts the server and opens the browser
+kelitools voice     # same, without opening a browser tab
 ```
 
 Stop it with Ctrl+C in that terminal. **ORICO-1TB must be plugged in**: models, voices and generated audio live there.

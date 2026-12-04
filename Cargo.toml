@@ -1,10 +1,10 @@
 [package]
-name = "shrinker"
-version = "0.2.0"
+name = "kelitools"
+version = "0.3.0"
 edition = "2021"
-description = "Make videos and images smaller with ffmpeg, from a small local web page or the terminal. Stop and resume any time."
+description = "Keli Toolbox: shrink videos and photos, turn Markdown into Word, and run the Voicebox voice studio, from a local web page or the terminal."
 license = "MIT"
-repository = "https://github.com/kelibst/shrinker"
+repository = "https://github.com/kelibst/kelitools"
 readme = "README.md"
 publish = false
 
@@ -12,28 +12,31 @@ publish = false
 tiny_http = "0.12"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+pulldown-cmark = { version = "0.13.6", default-features = false }
+docx-rs = "0.4.22"
 
 [profile.release]
 lto = true
 codegen-units = 1
 strip = true
 
-# `cargo deb` → shrinker_<version>_amd64.deb (installs ffmpeg as a dependency)
+# `cargo deb` → kelitools_<version>_amd64.deb (installs ffmpeg as a dependency)
 [package.metadata.deb]
 maintainer = "Keli Booster"
 copyright = "2026, Keli Booster"
-section = "video"
+section = "utils"
 priority = "optional"
 depends = "ffmpeg, xdg-utils"
 recommends = "zenity"
 extended-description = """\
-Shrinker makes big videos and photos smaller with ffmpeg. It opens a page in \
-your browser (or works in the terminal with --cli), uses the graphics chip when \
-it can, never changes the originals, and can be stopped and resumed at any time."""
+Keli Toolbox shrinks big videos and photos with ffmpeg, turns Markdown into \
+Word documents, and starts the Voicebox voice studio when it is installed. It \
+opens a page in your browser or works in the terminal, and never changes the \
+originals."""
 assets = [
-  ["target/release/shrinker", "usr/bin/", "755"],
-  ["packaging/linux/shrinker.desktop", "usr/share/applications/", "644"],
-  ["packaging/icons/shrinker-256.png", "usr/share/icons/hicolor/256x256/apps/shrinker.png", "644"],
-  ["packaging/icons/shrinker.svg", "usr/share/icons/hicolor/scalable/apps/shrinker.svg", "644"],
-  ["README.md", "usr/share/doc/shrinker/README.md", "644"],
+  ["target/release/kelitools", "usr/bin/", "755"],
+  ["packaging/linux/kelitools.desktop", "usr/share/applications/", "644"],
+  ["packaging/icons/kelitools-256.png", "usr/share/icons/hicolor/256x256/apps/kelitools.png", "644"],
+  ["packaging/icons/kelitools.svg", "usr/share/icons/hicolor/scalable/apps/kelitools.svg", "644"],
+  ["README.md", "usr/share/doc/kelitools/README.md", "644"],
 ]

@@ -116,7 +116,7 @@ pub fn check() -> Result<(), String> {
     for t in [ffmpeg(), ffprobe()] {
         if run(t, ["-version"], None).is_err() {
             return Err(format!(
-                "Shrinker needs ffmpeg, and it isn't installed. {} You can also put ffmpeg and ffprobe next to the Shrinker program.",
+                "Shrinking needs ffmpeg, and it isn't installed. {} You can also put ffmpeg and ffprobe next to the kelitools program.",
                 install_hint()
             ));
         }

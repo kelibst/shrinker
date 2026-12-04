@@ -1,24 +1,24 @@
-"""Draw the Shrinker icon and write it in every format the installers need.
+"""Draw the Keli Toolbox icon and write it in every format the installers need.
 
     python packaging/icons/make_icons.py
 
-Writes shrinker.svg, shrinker-256.png, shrinker-1024.png, shrinker.ico and
-shrinker.icns next to this script. Needs Pillow (pip install pillow).
+Writes kelitools.svg, kelitools-256.png, kelitools-1024.png, kelitools.ico and
+kelitools.icns next to this script. Needs Pillow (pip install pillow).
 """
 from pathlib import Path
 from PIL import Image, ImageDraw
 
 HERE = Path(__file__).parent
 A, B = (124, 108, 255), (47, 214, 196)  # brand gradient, matches the page
-# The arrows from the page's logo, on a 24-unit grid.
-STROKES = [[(4, 14), (10, 14), (10, 20)], [(20, 10), (14, 10), (14, 4)], [(14, 10), (21, 3)], [(3, 21), (10, 14)]]
+# The toolbox from the page's logo, on a 24-unit grid: body, handle, lid line.
+STROKES = [[(3, 9), (21, 9), (21, 20), (3, 20), (3, 9)], [(9, 9), (9, 5.5), (15, 5.5), (15, 9)], [(3, 13.5), (21, 13.5)]]
 
 SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
   <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#2fd6c4"/></linearGradient></defs>
   <rect width="24" height="24" rx="5.5" fill="url(#g)"/>
   <g transform="translate(3.6 3.6) scale(.7)" fill="none" stroke="#0b0b14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>
+    <path d="M3 9h18v11H3zM9 9V5.5h6V9M3 13.5h18"/>
   </g>
 </svg>
 """
@@ -54,9 +54,9 @@ def draw(size: int = 1024) -> Image.Image:
 
 if __name__ == "__main__":
     big = draw(1024)
-    big.save(HERE / "shrinker-1024.png")
-    big.resize((256, 256), Image.LANCZOS).save(HERE / "shrinker-256.png")
-    big.save(HERE / "shrinker.ico", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
-    big.save(HERE / "shrinker.icns")
-    (HERE / "shrinker.svg").write_text(SVG, encoding="utf-8")
+    big.save(HERE / "kelitools-1024.png")
+    big.resize((256, 256), Image.LANCZOS).save(HERE / "kelitools-256.png")
+    big.save(HERE / "kelitools.ico", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+    big.save(HERE / "kelitools.icns")
+    (HERE / "kelitools.svg").write_text(SVG, encoding="utf-8")
     print("icons written to", HERE)

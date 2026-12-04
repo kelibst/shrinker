@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Keli Toolbox
+GenericName=Media, document and voice tools
+Comment=Shrink videos and photos, turn Markdown into Word, make voices
+Exec=kelitools %f
+Icon=kelitools
+Terminal=false
+Categories=AudioVideo;Video;Graphics;Office;Utility;
+MimeType=inode/directory;video/mp4;video/quicktime;video/x-matroska;video/webm;video/x-msvideo;image/jpeg;image/png;image/webp;image/heic;
+Keywords=compress;shrink;video;photo;image;ffmpeg;markdown;word;docx;voice;tts;
+StartupNotify=false
